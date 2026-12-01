@@ -14,7 +14,7 @@ import { ProdutoPublico as Produto, Categoria, Marca } from '@/types'
 import { cn } from '@/lib/utils'
 
 const CATALOG_PRODUCT_SELECT = `
-  id,nome,slug,preco_venda,preco_promocional,estoque,em_destaque,em_promocao,criado_em,
+  id,nome,slug,descricao,descricao_curta,preco_venda,preco_promocional,estoque,em_destaque,em_promocao,criado_em,
   categoria:categorias(nome,slug),
   marca:marcas(nome,slug),
   imagens:product_images(url,is_principal,ordem),

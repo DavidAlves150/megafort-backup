@@ -9,7 +9,17 @@ export function getWhatsApp(): string {
 
 export function buildWhatsAppLink(produto: Produto): string {
   const preco = formatCurrency(getPrecoAtual(produto))
-  const msg = `Olá! Tenho interesse no produto *${produto.nome}* que vi no catálogo da VIBE FITNESS.\n\nPreço: ${preco}\n\nGostaria de mais informações.`
+  const descricao = produto.descricao?.trim() || produto.descricao_curta?.trim()
+  const capa = produto.imagens?.filter(imagem => imagem.url?.trim())
+    .sort((a, b) => a.ordem - b.ordem)[0]?.url
+  const pagina = new URL(`/produto/${encodeURIComponent(produto.slug)}`, window.location.origin)
+  const msg = [
+    `Olá! Tenho interesse no produto *${produto.nome.trim()}* que vi no catálogo da VIBE FITNESS.`,
+    descricao,
+    `Preço: ${preco}`,
+    capa ? `Foto do produto: ${new URL(capa, pagina).href}` : `Ver produto: ${pagina.href}`,
+    'Gostaria de mais informações.',
+  ].filter(Boolean).join('\n\n')
   return `https://wa.me/${getWhatsApp()}?text=${encodeURIComponent(msg)}`
 }
 
