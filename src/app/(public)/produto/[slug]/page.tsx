@@ -15,7 +15,7 @@ import { ProductCard } from '@/components/products/ProductCard'
 import { createClient } from '@/lib/supabase/client'
 import { ProdutoPublico as Produto, getEstoqueStatus } from '@/types'
 import { formatCurrency, getPrecoAtual, isNovidade, cn } from '@/lib/utils'
-import { PhotoPurchaseButton } from '@/components/products/PhotoPurchaseButton'
+import { trackAndOpenWhatsApp } from '@/lib/utils/whatsapp'
 
 export default function ProdutoPage() {
   const { slug }  = useParams<{ slug: string }>()
@@ -203,14 +203,14 @@ export default function ProdutoPage() {
 
               {/* CTA */}
               <div className="space-y-3 pt-2">
-                <PhotoPurchaseButton produto={produto} initialUrl={imgs[imgIdx]?.url} disabled={status === 'esgotado'}
+                <button type="button" onClick={() => trackAndOpenWhatsApp(produto)} disabled={status === 'esgotado'}
                   className={cn('w-full flex items-center justify-center gap-3 py-5 rounded-2xl font-display text-xl tracking-widest transition-all',
                     status === 'esgotado'
                       ? 'bg-muted text-muted-foreground cursor-not-allowed'
                       : 'bg-[#25D366] text-white hover:bg-[#20b858] hover:-translate-y-0.5 shadow-[0_4px_30px_rgba(37,211,102,0.4)]')}>
                   {status !== 'esgotado' && <WaIcon />}
                   {status === 'esgotado' ? 'PRODUTO ESGOTADO' : 'COMPRAR PELO WHATSAPP'}
-                </PhotoPurchaseButton>
+                </button>
 
                 <button onClick={() => navigator.share?.({ title: produto.nome, url: window.location.href })
                     .catch(() => navigator.clipboard?.writeText(window.location.href))}

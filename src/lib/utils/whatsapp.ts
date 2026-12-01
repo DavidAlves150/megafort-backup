@@ -7,16 +7,10 @@ export function getWhatsApp(): string {
   return process.env.NEXT_PUBLIC_WHATSAPP || DEFAULT_WA
 }
 
-export interface FotoEscolhida { url: string; numero: number }
-
-export function orderMessage(produto: Produto, foto?: FotoEscolhida): string {
+export function buildWhatsAppLink(produto: Produto): string {
   const preco = formatCurrency(getPrecoAtual(produto))
-  const escolha = foto ? `\n\nEscolhi a foto ${foto.numero}: ${foto.url}` : ''
-  return `Olá! Tenho interesse no produto *${produto.nome}* que vi no catálogo da VIBE FITNESS.\n\nPreço: ${preco}${escolha}\n\nGostaria de mais informações.`
-}
-
-export function buildWhatsAppLink(produto: Produto, foto?: FotoEscolhida): string {
-  return `https://wa.me/${getWhatsApp()}?text=${encodeURIComponent(orderMessage(produto, foto))}`
+  const msg = `Olá! Tenho interesse no produto *${produto.nome}* que vi no catálogo da VIBE FITNESS.\n\nPreço: ${preco}\n\nGostaria de mais informações.`
+  return `https://wa.me/${getWhatsApp()}?text=${encodeURIComponent(msg)}`
 }
 
 export function buildWhatsAppGeneral(): string {
@@ -24,7 +18,7 @@ export function buildWhatsAppGeneral(): string {
 }
 
 /** Registra o clique e abre WhatsApp */
-export function trackAndOpenWhatsApp(produto: Produto, foto?: FotoEscolhida): void {
+export function trackAndOpenWhatsApp(produto: Produto): void {
   // Track assíncrono — não bloqueia a abertura
   fetch('/api/track-click', {
     method: 'POST',
@@ -32,5 +26,5 @@ export function trackAndOpenWhatsApp(produto: Produto, foto?: FotoEscolhida): vo
     body: JSON.stringify({ produto_id: produto.id, tipo: 'whatsapp' }),
   }).catch(() => {})
 
-  window.open(buildWhatsAppLink(produto, foto), '_blank', 'noopener,noreferrer')
+  window.open(buildWhatsAppLink(produto), '_blank', 'noopener,noreferrer')
 }

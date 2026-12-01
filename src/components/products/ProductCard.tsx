@@ -1,13 +1,12 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { ShoppingBag, Play } from 'lucide-react'
 import { ProdutoPublico as Produto } from '@/types'
 import { cn, formatCurrency, getPrecoAtual, getEstoqueStatus, isNovidade } from '@/lib/utils'
-import { PhotoPurchaseButton } from '@/components/products/PhotoPurchaseButton'
+import { trackAndOpenWhatsApp } from '@/lib/utils/whatsapp'
 import { StockBadge } from './StockBadge'
 
 interface ProductCardProps {
@@ -16,12 +15,9 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ produto, index = 0 }: ProductCardProps) {
-  const [imgIdx, setImgIdx] = useState(0)
-
   const imagens = produto.imagens?.filter(i => i.url).sort((a,b) => a.ordem - b.ordem) || []
   const hasVideo = (produto.videos?.length ?? 0) > 0
   const mainImg = imagens[0]?.url || null
-  const hoverImg = imagens[1]?.url || null
   const status = getEstoqueStatus(produto.estoque)
   const preco = getPrecoAtual(produto)
   const temDesconto = produto.em_promocao && produto.preco_promocional && produto.preco_promocional < produto.preco_venda
@@ -40,13 +36,11 @@ export function ProductCard({ produto, index = 0 }: ProductCardProps) {
       <Link href={`/produto/${produto.slug}`} className="block">
         <div
           className="relative aspect-square bg-muted overflow-hidden"
-          onMouseEnter={() => hoverImg && setImgIdx(1)}
-          onMouseLeave={() => setImgIdx(0)}
         >
           {mainImg ? (
             <>
               <Image
-                src={imagens[imgIdx]?.url || mainImg}
+                src={mainImg}
                 alt={produto.nome}
                 fill
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -89,14 +83,6 @@ export function ProductCard({ produto, index = 0 }: ProductCardProps) {
             </div>
           )}
 
-          {/* Image dots */}
-          {imagens.length > 1 && (
-            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
-              {imagens.slice(0, 4).map((_, i) => (
-                <span key={i} className={cn('h-1 rounded-full transition-all', i === imgIdx ? 'bg-[var(--brand-primary)] w-3' : 'bg-white/40 w-1')} />
-              ))}
-            </div>
-          )}
         </div>
       </Link>
 
@@ -144,7 +130,7 @@ export function ProductCard({ produto, index = 0 }: ProductCardProps) {
         </div>
 
         {/* Buy button */}
-        <PhotoPurchaseButton produto={produto} initialUrl={imagens[imgIdx]?.url}
+        <button type="button" onClick={() => trackAndOpenWhatsApp(produto)}
           disabled={status === 'esgotado'}
           className={cn(
             'mt-3 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-display text-sm tracking-widest transition-all duration-300',
@@ -159,7 +145,7 @@ export function ProductCard({ produto, index = 0 }: ProductCardProps) {
               COMPRAR
             </>
           )}
-        </PhotoPurchaseButton>
+        </button>
       </div>
     </motion.div>
   )

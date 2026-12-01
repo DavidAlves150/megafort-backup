@@ -347,6 +347,7 @@ export function ProductForm({ produto }: Props) {
 
       {/* Media */}
       <Section icon={Package} title="FOTOS E VÍDEOS">
+        <p className="mb-4 text-sm text-muted-foreground">Cadastre cada modelo como um produto separado. Use as fotos para mostrar os detalhes deste modelo.</p>
         <MediaUpload
           images={imgUrls} videos={vidUrls}
           onImagesChange={setImgUrls} onVideosChange={setVidUrls}
